@@ -176,11 +176,8 @@ Browser (HTML/CSS/JS + Chart.js)
 
 ## 🖼️ Screenshots
 
-> *Add your own screenshots here before pushing to GitHub for the best presentation.*
-
-| Dashboard | Transactions | Budget Tracker |
-|:---------:|:------------:|:--------------:|
-| *(screenshot)* | *(screenshot)* | *(screenshot)* |
+<img width="1895" height="863" alt="Screenshot 2026-12-24 142721" src="https://github.com/user-attachments/assets/044eb1cb-cde8-4fb2-8a5a-185ec5c3bb4d" />
+<img width="1891" height="861" alt="Screenshot 2026-12-24 142739" src="https://github.com/user-attachments/assets/f4715236-5122-4454-98c9-29d845f60581" />
 
 ---
 
