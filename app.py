@@ -7,8 +7,10 @@ from database import init_db, seed_initial_data_if_empty
 from utils import parse_csv_bank_statement, generate_analytics_summary, export_transactions_to_csv
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'spendwise-secret-key-college-project-2026'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///spendwise.db'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'spendwise-secret-key-college-project-2026')
+db_path = os.path.join(os.path.dirname(__file__), 'instance', 'spendwise.db')
+os.makedirs(os.path.dirname(db_path), exist_ok=True)
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', f'sqlite:///{db_path}')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 # Add custom filter to Jinja2
