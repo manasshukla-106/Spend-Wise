@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Pandas Analytics – SpendWise{% endblock %}
+{% block header_title %}Pandas Data Analytics & Insights{% endblock %}
+{% block header_subtitle %}Automated financial intelligence, category distribution, and cash flow trends powered by Pandas.{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Insight Metric Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        
+        <!-- Top Spending Category -->
+        <div class="stat-card">
+            <span class="stat-label">Top Expense Category</span>
+            <div class="stat-value text-slate-900 mt-1 flex items-center gap-2">
+                <i class="fa-solid fa-crown text-amber-500 text-xl"></i>
+                <span>{{ stats.top_expense_category }}</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">Highest cumulative expenditure</p>
+        </div>
+
+        <!-- Daily Average Spend -->
+        <div class="stat-card">
+            <span class="stat-label">Daily Average Spend</span>
+            <div class="stat-value text-brand-600 mt-1">₹{{ "%.2f"|format(stats.daily_avg_spend) }}</div>
+            <p class="text-xs text-slate-400 mt-2">Average outgoings per active day</p>
+        </div>
+
+        <!-- Highest Single Expense -->
+        <div class="stat-card">
+            <span class="stat-label">Largest Single Expense</span>
+            {% if stats.highest_single_expense %}
+                <div class="stat-value text-rose-600 mt-1">₹{{ "%.2f"|format(stats.highest_single_expense.amount) }}</div>
+                <p class="text-xs text-slate-500 mt-1 font-medium truncate">{{ stats.highest_single_expense.title }} ({{ stats.highest_single_expense.category }})</p>
+            {% else %}
+                <div class="stat-value text-slate-400 mt-1">₹0.00</div>
+                <p class="text-xs text-slate-400 mt-1">No expenses recorded</p>
+            {% endif %}
+        </div>
+
+        <!-- Total Analyzed Transactions -->
+        <div class="stat-card">
+            <span class="stat-label">Analyzed Data Points</span>
+            <div class="stat-value text-indigo-600 mt-1">{{ stats.total_transactions }}</div>
+            <p class="text-xs text-slate-400 mt-2">Total ledger rows processed</p>
+        </div>
+
+    </div>
+
+    <!-- Category Breakdown Table (Pandas Aggregation) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Category Percentage Share Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-lg">Category Expense Shares</h3>
+                        <p class="text-xs text-slate-500">Pandas GroupBy & Aggregation output</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded bg-indigo-50 text-indigo-600 font-bold text-xs">Pandas.groupby()</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                <th class="py-2.5 px-3">Category</th>
+                                <th class="py-2.5 px-3 text-center">Tx Count</th>
+                                <th class="py-2.5 px-3 text-right">Total Amount</th>
+                                <th class="py-2.5 px-3 text-right">Share (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-xs">
+                            {% for c in stats.category_breakdown %}
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-2.5 px-3 font-semibold text-slate-900 flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full" style="background-color: {{ c.color }}"></span>
+                                    {{ c.name }}
+                                </td>
+                                <td class="py-2.5 px-3 text-center text-slate-600">{{ c.count }}</td>
+                                <td class="py-2.5 px-3 text-right font-bold text-slate-900">₹{{ "%.2f"|format(c.total) }}</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-brand-600">{{ c.percentage }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Financial Matrix (Pandas Pivot) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-lg">Monthly Cash Flow Matrix</h3>
+                        <p class="text-xs text-slate-500">Pandas Resample & Unstack output</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded bg-indigo-50 text-indigo-600 font-bold text-xs">Pandas.unstack()</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                <th class="py-2.5 px-3">Month</th>
+                                <th class="py-2.5 px-3 text-right text-emerald-600">Income</th>
+                                <th class="py-2.5 px-3 text-right text-rose-600">Expense</th>
+                                <th class="py-2.5 px-3 text-right">Net Flow</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-xs">
+                            {% for m in stats.monthly_trends %}
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-2.5 px-3 font-bold text-slate-900">{{ m.month }}</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-emerald-600">+₹{{ "%.2f"|format(m.income) }}</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-rose-600">-₹{{ "%.2f"|format(m.expense) }}</td>
+                                <td class="py-2.5 px-3 text-right font-bold {% if m.net >= 0 %}text-brand-600{% else %}text-red-600{% endif %}">
+                                    ₹{{ "%.2f"|format(m.net) }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Categories – SpendWise{% endblock %}
+{% block header_title %}Expense & Income Categories{% endblock %}
+{% block header_subtitle %}Organize your transactions with custom categories, icons, and monthly budgets.{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Header & Add Button -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h3 class="font-bold text-slate-900 text-lg">Category Management</h3>
+            <p class="text-xs text-slate-500">Configure visual badges and default monthly limits</p>
+        </div>
+        <button onclick="openAddCategoryModal()" class="btn-primary">
+            <i class="fa-solid fa-plus text-xs"></i> Add Category
+        </button>
+    </div>
+
+    <!-- Expense Categories Section -->
+    <div class="space-y-4">
+        <div class="flex items-center gap-2 text-rose-600 font-bold text-sm tracking-wide uppercase border-b border-rose-100 pb-2">
+            <i class="fa-solid fa-arrow-trend-down"></i>
+            <span>Expense Categories ({{ expense_categories|length }})</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {% for cat in expense_categories %}
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-lg shadow-sm" style="background-color: {{ cat.color }}">
+                                <i class="fa-solid {{ cat.icon }}"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-base">{{ cat.name }}</h4>
+                                <span class="text-[11px] font-semibold uppercase px-2 py-0.5 rounded bg-rose-50 text-rose-600">Expense</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="openEditCategoryModal({{ cat.id }}, '{{ cat.name|escapejs }}', '{{ cat.type }}', '{{ cat.color }}', '{{ cat.icon }}', {{ cat.budget_limit }})"
+                                    class="p-1.5 text-slate-400 hover:text-brand-600 rounded-lg hover:bg-slate-100 transition">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="confirmDeleteCategory({{ cat.id }}, '{{ cat.name|escapejs }}')"
+                                    class="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-slate-100 transition">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500 font-medium">Monthly Budget:</span>
+                    <span class="font-bold text-slate-900">₹{{ "%.2f"|format(cat.budget_limit or 0) }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Income Categories Section -->
+    <div class="space-y-4 pt-4">
+        <div class="flex items-center gap-2 text-emerald-600 font-bold text-sm tracking-wide uppercase border-b border-emerald-100 pb-2">
+            <i class="fa-solid fa-arrow-trend-up"></i>
+            <span>Income Categories ({{ income_categories|length }})</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {% for cat in income_categories %}
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-lg shadow-sm" style="background-color: {{ cat.color }}">
+                                <i class="fa-solid {{ cat.icon }}"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-base">{{ cat.name }}</h4>
+                                <span class="text-[11px] font-semibold uppercase px-2 py-0.5 rounded bg-emerald-50 text-emerald-600">Income</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="openEditCategoryModal({{ cat.id }}, '{{ cat.name|escapejs }}', '{{ cat.type }}', '{{ cat.color }}', '{{ cat.icon }}', {{ cat.budget_limit }})"
+                                    class="p-1.5 text-slate-400 hover:text-brand-600 rounded-lg hover:bg-slate-100 transition">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="confirmDeleteCategory({{ cat.id }}, '{{ cat.name|escapejs }}')"
+                                    class="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-slate-100 transition">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400 italic">
+                    Income tracking category
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Add Category Modal -->
+<div id="addCategoryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden modal-box">
+        <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-folder-plus text-brand-400"></i>
+                <h3 class="font-bold text-lg">Add New Category</h3>
+            </div>
+            <button onclick="closeAddCategoryModal()" class="text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <form action="{{ url_for('add_category') }}" method="POST" class="p-6 space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Category Name *</label>
+                <input type="text" name="name" required placeholder="e.g. Subscriptions, Gaming" class="form-input">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Type *</label>
+                    <select name="type" required class="form-input">
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Monthly Budget (₹)</label>
+                    <input type="number" step="10" name="budget_limit" value="0" class="form-input">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Badge Color</label>
+                    <input type="color" name="color" value="#3b82f6" class="h-10 w-full rounded-xl cursor-pointer border border-slate-200">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Icon Class</label>
+                    <select name="icon" class="form-input">
+                        <option value="fa-utensils">Food / Utensils</option>
+                        <option value="fa-shopping-bag">Shopping</option>
+                        <option value="fa-house">House / Rent</option>
+                        <option value="fa-bolt">Utilities / Energy</option>
+                        <option value="fa-car">Car / Transport</option>
+                        <option value="fa-gamepad">Entertainment</option>
+                        <option value="fa-heart-pulse">Medical / Health</option>
+                        <option value="fa-graduation-cap">Education</option>
+                        <option value="fa-wallet">Wallet / Salary</option>
+                        <option value="fa-laptop-code">Freelance</option>
+                        <option value="fa-chart-line">Investments</option>
+                        <option value="fa-gift">Gift</option>
+                        <option value="fa-ellipsis-h">Misc / Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeAddCategoryModal()" class="btn-secondary">Cancel</button>
+                <button type="submit" class="btn-primary">Create Category</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div id="editCategoryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden modal-box">
+        <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-pen-to-square text-brand-400"></i>
+                <h3 class="font-bold text-lg">Edit Category</h3>
+            </div>
+            <button onclick="closeEditCategoryModal()" class="text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <form id="editCategoryForm" method="POST" action="" class="p-6 space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Category Name *</label>
+                <input type="text" id="edit_cat_name" name="name" required class="form-input">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Type *</label>
+                    <select id="edit_cat_type" name="type" required class="form-input">
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Monthly Budget (₹)</label>
+                    <input type="number" step="10" id="edit_cat_budget" name="budget_limit" class="form-input">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Badge Color</label>
+                    <input type="color" id="edit_cat_color" name="color" class="h-10 w-full rounded-xl cursor-pointer border border-slate-200">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Icon Class</label>
+                    <select id="edit_cat_icon" name="icon" class="form-input">
+                        <option value="fa-utensils">Food / Utensils</option>
+                        <option value="fa-shopping-bag">Shopping</option>
+                        <option value="fa-house">House / Rent</option>
+                        <option value="fa-bolt">Utilities / Energy</option>
+                        <option value="fa-car">Car / Transport</option>
+                        <option value="fa-gamepad">Entertainment</option>
+                        <option value="fa-heart-pulse">Medical / Health</option>
+                        <option value="fa-graduation-cap">Education</option>
+                        <option value="fa-wallet">Wallet / Salary</option>
+                        <option value="fa-laptop-code">Freelance</option>
+                        <option value="fa-chart-line">Investments</option>
+                        <option value="fa-gift">Gift</option>
+                        <option value="fa-ellipsis-h">Misc / Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeEditCategoryModal()" class="btn-secondary">Cancel</button>
+                <button type="submit" class="btn-primary">Update Category</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Category Confirmation Modal -->
+<div id="deleteCategoryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden modal-box">
+        <div class="p-6 text-center">
+            <div class="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-bold text-xl text-slate-900 mb-1">Delete Category?</h3>
+            <p class="text-sm text-slate-500 mb-4">Are you sure you want to delete <span id="del_cat_name" class="font-semibold text-slate-800"></span>?</p>
+            
+            <form id="deleteCatForm" method="POST" action="" class="flex items-center justify-center gap-3">
+                <button type="button" onclick="closeDeleteCatModal()" class="btn-secondary w-full justify-center">Cancel</button>
+                <button type="submit" class="btn-danger w-full justify-center">Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
